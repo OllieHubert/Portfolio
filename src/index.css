@@ -1326,18 +1326,29 @@ button {
   left: 2%;
   top: 4%;
   bottom: 4%;
-  width: min(42%, 280px);
+  width: min(44%, 300px);
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Locked to basemap aspect so left/top/width/height % match measured pixels */
+.ca-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 864 / 1152;
   background: #f2f2f0;
   border: 2px solid #222;
   overflow: hidden;
 }
 
 .ca-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
+  object-fit: fill;
   filter: contrast(1.05);
 }
 
@@ -1346,80 +1357,57 @@ button {
   top: 0.45rem;
   left: 0.45rem;
   font-family: var(--font-pixel);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   letter-spacing: 0.06em;
   color: #111;
   background: rgba(255, 255, 255, 0.85);
   padding: 0.1rem 0.35rem;
   border: 2px solid #111;
-  z-index: 2;
+  z-index: 4;
 }
 
-/* Bay Area on CA silhouette — SF Bay mouth ~ mid-state on west coast */
-.bay-target {
+.ca-frame .map-gcp {
   position: absolute;
-  left: 14%;
-  top: 40%;
-  width: 22%;
-  aspect-ratio: 0.85;
-  z-index: 2;
-}
-
-.bay-target .map-gcp {
-  position: absolute;
-  width: 0.72rem;
-  height: 0.72rem;
-  font-size: 0.32rem;
+  width: 0.78rem;
+  height: 0.78rem;
+  font-size: 0.34rem;
   z-index: 5;
+  transform: translate(-50%, -50%) scale(0.55);
   box-shadow: 0 0 6px rgba(255, 229, 102, 0.55);
 }
 
-.bay-target .map-gcp.named {
-  border-color: var(--lime);
-  color: var(--lime);
-  width: 0.9rem;
-  height: 0.9rem;
-  box-shadow: 0 0 10px rgba(184, 255, 60, 0.7);
+.ca-frame .map-gcp.show {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.bay-target .gcp-a {
-  left: 55%;
-  top: 8%;
-}
-.bay-target .gcp-b {
-  /* Golden Gate — mouth of the Bay */
-  left: 18%;
-  top: 42%;
-}
-.bay-target .gcp-c {
-  left: 62%;
-  top: 48%;
-}
-.bay-target .gcp-d {
-  left: 28%;
-  top: 68%;
+.ca-frame .map-gcp.named {
+  border-color: var(--lime);
+  color: var(--lime);
+  width: 0.95rem;
+  height: 0.95rem;
+  box-shadow: 0 0 10px rgba(184, 255, 60, 0.7);
 }
 
 .sf-settled {
   position: absolute;
-  inset: -8% -4% -4% -10%;
   border: 2px solid var(--cyan);
   overflow: hidden;
   opacity: 0;
-  transform: scale(0.65) rotate(-5deg);
+  transform: scale(0.7) rotate(-4deg);
+  transform-origin: center center;
   box-shadow: 0 0 18px rgba(45, 226, 230, 0.4);
   transition:
     opacity 0.65s ease,
     transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 3;
   background: #111;
+  pointer-events: none;
 }
 
 .sf-settled img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
+  object-fit: fill;
 }
 
 .ca-stage.step-3 .sf-settled,
@@ -1601,8 +1589,8 @@ button {
   pointer-events: none;
 }
 
-.ca-stage.step-3 .bay-target .map-gcp,
-.us-stage.step-3 .bay-target .map-gcp {
+.ca-stage.step-3 .ca-frame .map-gcp,
+.us-stage.step-3 .ca-frame .map-gcp {
   opacity: 0;
 }
 
@@ -1721,6 +1709,128 @@ button {
   background: var(--cyan);
   border-color: var(--cyan);
   box-shadow: 2px 2px 0 var(--magenta);
+}
+
+.digitize-demo {
+  margin-top: 0.25rem;
+}
+
+.digitize-stage-wrap {
+  display: grid;
+  gap: 0.85rem;
+}
+
+@media (min-width: 860px) {
+  .digitize-stage-wrap {
+    grid-template-columns: 1.45fr 0.85fr;
+    align-items: stretch;
+  }
+}
+
+.digitize-map-pane {
+  position: relative;
+  border: 2px solid #222;
+  background: #050505;
+  min-height: 280px;
+  overflow: hidden;
+}
+
+.digitize-map-img {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  object-position: left center;
+  filter: saturate(1.05) contrast(1.04);
+}
+
+.digitize-vectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.digitize-vectors .dig-unit {
+  fill-opacity: 0.32;
+  stroke-width: 2.5;
+  stroke-opacity: 0.95;
+  pointer-events: auto;
+  cursor: default;
+  animation: dig-draw 0.55s ease both;
+}
+
+.digitize-vectors .dig-unit.hot {
+  fill-opacity: 0.5;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.dig-attr {
+  max-width: 220px;
+}
+
+.dig-attr .attr-name {
+  font-family: var(--font-pixel);
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.dig-attr span {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.digitize-legend {
+  border: 2px solid #222;
+  background: #0a0a0a;
+  padding: 0.85rem 0.9rem;
+}
+
+.digitize-legend .legend-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  color: var(--orange);
+  letter-spacing: 0.06em;
+}
+
+.digitize-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.digitize-legend li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid transparent;
+}
+
+.digitize-legend li.vectorized {
+  border-color: #2a2a2a;
+  background: rgba(45, 226, 230, 0.05);
+}
+
+.digitize-legend li.active {
+  border-color: var(--lime);
+  background: rgba(184, 255, 60, 0.08);
+}
+
+.digitize-legend .name small {
+  display: inline;
+  margin-left: 0.35rem;
+  color: var(--lime);
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
 }
 
 .digitize-layout {
